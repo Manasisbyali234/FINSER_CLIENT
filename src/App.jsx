@@ -46,6 +46,7 @@ const ICONS = {
 
 function Shell() {
   const { user, loading, logout, can } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
   if (loading) return <div className="loading"><div className="spinner" />Loading…</div>;
   if (!user) return <Navigate to="/login" replace />;
 
@@ -101,7 +102,8 @@ function Shell() {
 
   return (
     <div className="layout">
-      <aside className="sidebar">
+      <div className={`sidebar-overlay${sidebarOpen ? ' open' : ''}`} onClick={() => setSidebarOpen(false)} />
+      <aside className={`sidebar${sidebarOpen ? ' open' : ''}`}>
         <div className="sidebar-logo">
           <div className="sidebar-logo-icon">🏍</div>
           <div className="sidebar-logo-text">
@@ -117,7 +119,7 @@ function Shell() {
               <React.Fragment key={sec.title}>
                 <div className="sidebar-section">{sec.title}</div>
                 {visible.map(({ to, label, icon, end }) => (
-                  <NavLink key={to} to={to} end={end} className={({ isActive }) => isActive ? 'active' : ''}>
+                  <NavLink key={to} to={to} end={end} className={({ isActive }) => isActive ? 'active' : ''} onClick={() => setSidebarOpen(false)}>
                     <Icon d={ICONS[icon]} />
                     {label}
                   </NavLink>
@@ -131,6 +133,11 @@ function Shell() {
       <div className="main">
         <div className="topbar">
           <div className="topbar-left">
+            <button className="hamburger" onClick={() => setSidebarOpen((v) => !v)} aria-label="Toggle menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
             <span className="topbar-branch">📍 {user.branch || 'Head Office'}</span>
           </div>
           <div className="topbar-right">
