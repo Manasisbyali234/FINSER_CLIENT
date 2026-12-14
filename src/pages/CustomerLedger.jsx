@@ -22,6 +22,13 @@ export default function CustomerLedger() {
   const [err, setErr] = useState('');
   const [searching, setSearching] = useState(false);
   const [loadingLedger, setLoadingLedger] = useState(false);
+  const [typeFilter, setTypeFilter] = useState(null);
+  const tableRef = React.useRef(null);
+
+  const filterAndScroll = (type) => {
+    setTypeFilter(prev => prev === type ? null : type);
+    setTimeout(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
 
   const search = async () => {
     if (!q.trim()) return;
@@ -108,19 +115,37 @@ export default function CustomerLedger() {
             </div>
 
             {/* Summary stats */}
-            <div className="grid g4" style={{ marginTop: 16 }}>
-              {[
-                { l: 'Total Disbursed', v: ledger.summary.totalDisbursed, c: '#e53e3e' },
-                { l: 'Total Paid', v: ledger.summary.totalPaid, c: '#38a169' },
-                { l: 'Outstanding Principal', v: ledger.summary.outstanding, c: '#dd6b20' },
-                { l: 'Active Loans', v: ledger.loans.filter((l) => l.status === 'ACTIVE').length, isCount: true },
-              ].map(({ l, v, c, isCount }) => (
-                <div key={l} className="card stat">
-                  <div className="l">{l}</div>
-                  <div className="v" style={{ color: c }}>{isCount ? v : inr(v)}</div>
+            {(() => {
+              const emiDueCount = ledger.entries.filter(e => e.type === 'EMI_DUE').length;
+              const emiPaid = ledger.entries.filter(e => e.type === 'PAYMENT').reduce((s, e) => s + (e.credit || 0), 0);
+              const emiDueTotal = ledger.entries.filter(e => e.type === 'EMI_DUE').reduce((s, e) => s + (e.debit || 0), 0);
+              const emiToBePaid = Math.max(0, emiDueTotal - emiPaid);
+              const stats = [
+                { l: 'Total Disbursed', v: ledger.summary.totalDisbursed, c: '#e53e3e', filter: 'DISBURSEMENT' },
+                { l: 'Total Paid', v: ledger.summary.totalPaid, c: '#38a169', filter: 'PAYMENT' },
+                { l: 'Outstanding Principal', v: ledger.summary.outstanding, c: '#dd6b20', filter: null },
+                { l: 'Active Loans', v: ledger.loans.filter((l) => l.status === 'ACTIVE').length, isCount: true, filter: null },
+                { l: 'Total EMI Due Count', v: emiDueCount, isCount: true, c: '#dd6b20', filter: 'EMI_DUE' },
+                { l: 'Total EMI Paid', v: emiPaid, c: '#38a169', filter: 'PAYMENT' },
+                { l: 'Total EMI to be Paid', v: emiToBePaid, c: '#e53e3e', filter: 'EMI_DUE' },
+              ];
+              return (
+                <div className="grid g4" style={{ marginTop: 16 }}>
+                  {stats.map(({ l, v, c, isCount, filter }) => (
+                    <div
+                      key={l}
+                      className="card stat"
+                      onClick={() => filter && filterAndScroll(filter)}
+                      style={{ cursor: filter ? 'pointer' : 'default', outline: typeFilter === filter && filter ? '2px solid var(--primary,#3182ce)' : 'none' }}
+                    >
+                      <div className="l">{l}</div>
+                      <div className="v" style={{ color: c }}>{isCount ? v : inr(v)}</div>
+                      {filter && <div style={{ fontSize: 10, color: '#a0aec0', marginTop: 4 }}>Click to filter ↓</div>}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              );
+            })()}
 
             {/* Loans summary */}
             {ledger.loans.length > 0 && (
@@ -143,9 +168,10 @@ export default function CustomerLedger() {
           </div>
 
           {/* Ledger table */}
-          <div className="card" style={{ padding: 0 }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border,#e2e8f0)', fontWeight: 700 }}>
-              Ledger Entries
+          <div ref={tableRef} className="card" style={{ padding: 0 }}>
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border,#e2e8f0)', fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Ledger Entries {typeFilter && <span className="badge" style={{ background: TYPE_LABEL[typeFilter]?.color || '#718096', color: '#fff', marginLeft: 8 }}>{TYPE_LABEL[typeFilter]?.label}</span>}</span>
+              {typeFilter && <button className="secondary" style={{ fontSize: 11, padding: '2px 10px' }} onClick={() => setTypeFilter(null)}>Clear Filter ✕</button>}
             </div>
             <div className="scroll">
               <table>
@@ -161,7 +187,7 @@ export default function CustomerLedger() {
                   </tr>
                 </thead>
                 <tbody>
-                  {ledger.entries.map((e, i) => (
+                  {ledger.entries.filter(e => !typeFilter || e.type === typeFilter).map((e, i) => (
                     <tr
                       key={i}
                       className={e.loanId ? 'click' : ''}
