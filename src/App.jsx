@@ -20,6 +20,7 @@ import BalanceSheet from './pages/BalanceSheet.jsx';
 import Expenses from './pages/Expenses.jsx';
 import CustomerLedger from './pages/CustomerLedger.jsx';
 import Reports from './pages/Reports.jsx';
+import VehicleStatement from './pages/VehicleStatement.jsx';
 
 const Icon = ({ d, size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sidebar-icon">
@@ -42,6 +43,7 @@ const ICONS = {
   expenses: 'M12 2a10 10 0 100 20A10 10 0 0012 2zm1 14H11v-2h2v2zm0-4H11V7h2v5z',
   ledger: 'M4 6h16M4 10h16M4 14h10',
   reports: 'M9 17H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v3 M13 21l3-3m0 0l3-3m-3 3H9',
+  vehicleStmt: 'M9 17H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v5 M12 12h.01 M16 16h.01 M20 16h.01 M16 20h.01 M20 20h.01 M12 20h.01',
 };
 
 function Shell() {
@@ -88,6 +90,7 @@ function Shell() {
         { to: '/balance-sheet', label: 'Balance Sheet', icon: 'balancesheet', show: hasAcct },
         { to: '/expenses', label: 'Office Expenses', icon: 'expenses', show: hasAcct },
         { to: '/customer-ledger', label: 'Customer Ledger', icon: 'ledger', show: hasLedg },
+        { to: '/vehicle-statement', label: 'Vehicle Statement', icon: 'vehicleStmt', show: hasAcct },
         { to: '/reports', label: 'Reports', icon: 'reports', show: hasRpt },
       ],
     },
@@ -178,6 +181,7 @@ export default function App() {
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/customer-ledger" element={<CustomerLedger />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/vehicle-statement" element={<VehicleStatement />} />
         <Route path="/users" element={<Users />} />
         <Route path="/audit" element={<AuditLog />} />
       </Route>

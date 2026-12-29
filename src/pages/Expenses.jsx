@@ -47,13 +47,73 @@ export default function Expenses() {
   const canWrite = can('HEAD_OFFICE', 'BRANCH_MANAGER', 'ACCOUNTS_EXECUTIVE');
   const canDelete = can('HEAD_OFFICE', 'BRANCH_MANAGER');
 
+  const exportCSV = () => {
+    const header = ['Exp No.', 'Date', 'Category', 'Description', 'Paid By', 'Reference', 'Amount', 'Added By'];
+    const csvRows = [
+      header.join(','),
+      ...rows.map((r) =>
+        [
+          r.expenseNo,
+          fmtDate(r.date),
+          r.category,
+          `"${r.description}"`,
+          r.paidBy || '',
+          r.reference || '',
+          r.amount,
+          r.addedBy?.name || '',
+        ].join(',')
+      ),
+      ['', '', '', '', '', 'Total', total, ''].join(','),
+    ];
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `office-expenses-${from}-to-${to}.csv`;
+    a.click();
+  };
+
+  const printSheet = () => {
+    const html = `
+      <html><head><title>Office Expenses</title>
+      <style>
+        body{font-family:Arial,sans-serif;font-size:12px;color:#111;}
+        h2{margin-bottom:4px;}p{margin-bottom:12px;color:#555;font-size:11px;}
+        table{width:100%;border-collapse:collapse;}
+        th{background:#1e3a5f;color:#fff;padding:7px 10px;text-align:left;font-size:11px;}
+        td{padding:6px 10px;border-bottom:1px solid #e5e7eb;font-size:11px;}
+        .num{text-align:right;} .total td{font-weight:700;background:#f0f2f7;}
+      </style></head><body>
+      <h2>Office Expenses</h2>
+      <p>Period: ${from} to ${to}${cat ? ' · Category: ' + cat : ''} · ${rows.length} entries · Total: ₹${total.toLocaleString('en-IN')}</p>
+      <table>
+        <thead><tr><th>Exp No.</th><th>Date</th><th>Category</th><th>Description</th><th>Paid By</th><th>Reference</th><th class="num">Amount (₹)</th><th>Added By</th></tr></thead>
+        <tbody>
+          ${rows.map((r) => `<tr>
+            <td>${r.expenseNo}</td><td>${fmtDate(r.date)}</td><td>${r.category}</td>
+            <td>${r.description}</td><td>${r.paidBy || '—'}</td><td>${r.reference || '—'}</td>
+            <td class="num">${r.amount.toLocaleString('en-IN')}</td><td>${r.addedBy?.name || '—'}</td>
+          </tr>`).join('')}
+          <tr class="total"><td colspan="6">Total</td><td class="num">${total.toLocaleString('en-IN')}</td><td></td></tr>
+        </tbody>
+      </table>
+      </body></html>`;
+    const w = window.open('', '_blank');
+    w.document.write(html);
+    w.document.close();
+    w.print();
+  };
+
   return (
     <>
       <div className="page-header">
         <h2>Office Expenses</h2>
-        {canWrite && (
-          <button onClick={() => setShowForm((v) => !v)}>{showForm ? 'Cancel' : '+ Add Expense'}</button>
-        )}
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="secondary" onClick={printSheet}>🖨 Print</button>
+          <button className="secondary" onClick={exportCSV}>⬇ Excel</button>
+          {canWrite && (
+            <button onClick={() => setShowForm((v) => !v)}>{showForm ? 'Cancel' : '+ Add Expense'}</button>
+          )}
+        </div>
       </div>
 
       {err && <div className="err">{err}</div>}

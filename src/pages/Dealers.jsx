@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api, { errMsg, inr, fmtDate } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 import { DealerForm, FinanceCompanyForm, VehicleSaleForm, FinancePaymentForm, StatusBadge } from './DealerForms.jsx';
@@ -550,6 +551,7 @@ function FinanceLedgerTab({ financeCompanies }) {
 
 export default function Dealers() {
   const { can } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState(0);
   const [dealers, setDealers] = useState([]);
   const [financeCompanies, setFinanceCompanies] = useState([]);
@@ -564,8 +566,9 @@ export default function Dealers() {
 
   return (
     <>
-      <div className="page-header">
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>Dealers & Vehicle Finance</h2>
+        <button className="secondary" onClick={() => navigate('/vehicle-statement')} style={{ fontSize: 13 }}>📋 Vehicle Statement →</button>
       </div>
       <TabBar tab={tab} setTab={setTab} />
       {tab === 0 && <DashboardTab />}
