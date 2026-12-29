@@ -14,6 +14,12 @@ const fmt = (n) => {
 
 /* ── print styles ── */
 const PRINT_CSS = `
+/* neutralise global td padding inside the BS report */
+.bs-print-root table td,
+.bs-print-root table th {
+  padding: 2px 4px !important;
+}
+
 @media print {
   body * { visibility: hidden !important; }
   .bs-print-root, .bs-print-root * { visibility: visible !important; }
@@ -22,8 +28,9 @@ const PRINT_CSS = `
     position: fixed !important;
     inset: 0 !important;
     background: #fff !important;
-    padding: 10mm 12mm !important;
+    padding: 10mm 14mm !important;
     font-family: 'Courier New', Courier, monospace !important;
+    box-sizing: border-box !important;
   }
   @page { size: A4 landscape; margin: 0; }
   .bs-report-table { page-break-inside: avoid; }
@@ -158,6 +165,8 @@ const S = {
     border: '1px solid var(--line)',
     borderRadius: 'var(--radius)',
     boxShadow: 'var(--shadow)',
+    boxSizing: 'border-box',
+    width: '100%',
   },
   headerMeta: {
     display: 'grid',
@@ -207,16 +216,21 @@ const S = {
   },
   leftPane: {
     borderRight: '1px solid var(--ink)',
-    paddingRight: 12,
+    paddingRight: 18,
+    boxSizing: 'border-box',
+    minWidth: 0,
   },
   rightPane: {
-    paddingLeft: 12,
+    paddingLeft: 18,
+    boxSizing: 'border-box',
+    minWidth: 0,
   },
-  /* fixed-layout table fills the pane; code=36px, amount=96px, name=rest */
+  /* fixed-layout table; code=36px, amount=145px, name=auto */
   table: {
     width: '100%',
     borderCollapse: 'collapse',
     tableLayout: 'fixed',
+    boxSizing: 'border-box',
   },
   tdCode: {
     width: 36,
@@ -225,20 +239,22 @@ const S = {
     fontSize: 11,
     verticalAlign: 'baseline',
     whiteSpace: 'nowrap',
-    paddingRight: 4,
+    padding: '2px 4px 2px 0',
   },
   tdName: {
     verticalAlign: 'baseline',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+    padding: '2px 4px',
   },
   tdAmt: {
-    width: 96,
+    width: 145,
     textAlign: 'right',
     verticalAlign: 'baseline',
     whiteSpace: 'nowrap',
     fontVariantNumeric: 'tabular-nums',
+    padding: '2px 0',
   },
   /* heading row */
   thName: {
@@ -247,18 +263,18 @@ const S = {
     letterSpacing: '1px',
     textTransform: 'uppercase',
     borderBottom: '1px solid var(--ink)',
-    paddingBottom: 4,
+    padding: '0 4px 4px 0',
     verticalAlign: 'bottom',
   },
   thAmt: {
-    width: 96,
+    width: 145,
     fontWeight: 700,
     fontSize: 12,
     letterSpacing: '1px',
     textTransform: 'uppercase',
     textAlign: 'right',
     borderBottom: '1px solid var(--ink)',
-    paddingBottom: 4,
+    padding: '0 0 4px 0',
     verticalAlign: 'bottom',
     whiteSpace: 'nowrap',
   },
@@ -273,6 +289,9 @@ const S = {
   },
   tdLedgerName: {
     paddingLeft: 16,
+    paddingTop: 2,
+    paddingBottom: 2,
+    paddingRight: 4,
     verticalAlign: 'baseline',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -302,12 +321,13 @@ const S = {
     fontSize: 12,
   },
   tdTotalAmt: {
-    width: 96,
+    width: 145,
     textAlign: 'right',
     fontWeight: 700,
     whiteSpace: 'nowrap',
     fontVariantNumeric: 'tabular-nums',
     verticalAlign: 'baseline',
+    padding: '2px 0',
   },
 };
 
@@ -320,11 +340,11 @@ function SidePanel({ heading, groups, netProfit, grandTotal }) {
       <colgroup>
         <col style={{ width: 36 }} />
         <col />
-        <col style={{ width: 96 }} />
+        <col style={{ width: 145 }} />
       </colgroup>
       <thead>
         <tr>
-          <th style={{ ...S.thName, width: 36 }} />
+          <th style={{ ...S.thName, width: 36, padding: '0 4px 4px 0' }} />
           <th style={S.thName}>{heading}</th>
           <th style={S.thAmt}>Amount</th>
         </tr>
